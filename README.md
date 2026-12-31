@@ -1,15 +1,15 @@
-# Application web de gestion des réclamations {style="color: magenta;"}
+# Application web de gestion des réclamations
 
 Application permettant aux utilisateurs de déposer des réclamations, de suivre leur traitement et de consulter les réponses des agents. Version 2 du cahier des charges : Python, Flask, SQLAlchemy, MySQL, Jinja2, Bootstrap.
 
-## Prérequis {style="color: teal;"}
+## Prérequis
 
 - Python 3.12 ou version compatible
 - MySQL (8.4 dans le support de TP)
 - Git
 - Docker et Docker Compose (exécution en conteneurs)
 
-## Installation (Windows PowerShell) {style="color: teal;"}
+## Installation (Windows PowerShell)
 
 Depuis le dossier `gestion-reclamations` :
 
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 
 macOS/Linux : `source .venv/bin/activate` pour activer l'environnement.
 
-## Base de données {style="color: teal;"}
+## Base de données
 
 Dans un client MySQL connecté en administrateur, en remplaçant le mot de passe :
 
@@ -31,7 +31,7 @@ CREATE USER 'reclamations_user'@'localhost' IDENTIFIED BY 'VOTRE_MOT_DE_PASSE';
 GRANT ALL PRIVILEGES ON reclamations.* TO 'reclamations_user'@'localhost';
 ```
 
-## Configuration {style="color: teal;"}
+## Configuration
 
 ``` powershell
 Copy-Item .env.example .env
@@ -40,7 +40,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Dans `.env`, coller la clé générée dans `SECRET_KEY` et mettre le mot de passe MySQL dans `DATABASE_URL`. Utiliser des lettres et des chiffres pour les mots de passe. Le fichier `.env` n'est jamais versionné.
 
-## Initialisation et démarrage {style="color: teal;"}
+## Initialisation et démarrage
 
 ``` powershell
 flask --app run.py db upgrade
@@ -51,7 +51,7 @@ flask --app run.py run --debug --port 5001
 
 Ouvrir <http://127.0.0.1:5001> et se connecter avec le compte administrateur créé. Les autres comptes se créent dans le menu « Utilisateurs ». `--debug` est réservé au développement.
 
-## Exécution avec Docker Compose {style="color: teal;"}
+## Exécution avec Docker Compose
 
 Compléter les variables `DB_…`, `MYSQL_ROOT_PASSWORD` et `SECRET_KEY` dans `.env`, puis :
 
@@ -64,7 +64,7 @@ docker compose exec app flask --app run.py create-admin
 
 L'application est sur <http://127.0.0.1:5001> et son état sur `/health`. `docker compose down` conserve les données ; `docker compose down -v` les supprime.
 
-## CI/CD {style="color: teal;"}
+## CI/CD
 
 - `ci.yml` : tests à chaque push sur `main` et chaque Pull Request.
 - `docker-publish.yml` : tests, publication de l'image sur Docker Hub (`latest` et identifiant du commit), puis déploiement sur Ubuntu si la variable de dépôt `DEPLOY_ENABLED` vaut `true`.
@@ -73,7 +73,7 @@ Secrets GitHub : `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `SERVER_HOST`, `SERVER
 
 Sur le serveur, `/opt/reclamations` contient `compose.yaml` (copie de `compose.prod.yaml`) et `.env.production` (modèle : `.env.production.example`).
 
-## Tests {style="color: teal;"}
+## Tests
 
 ``` powershell
 python -m pytest -v
@@ -86,7 +86,7 @@ $env:TEST_DATABASE_URL = "mysql+pymysql://UTILISATEUR:MOT_DE_PASSE@127.0.0.1:330
 python -m pytest -v
 ```
 
-## Droits par profil {style="color: teal;"}
+## Droits par profil
 
 | Action | Utilisateur | Agent | Administrateur |
 |----------------------------|---------------|---------------|---------------|
@@ -97,6 +97,6 @@ python -m pytest -v
 | Affecter à un agent | Non | Non | Oui |
 | Utilisateurs, catégories, tableau de bord | Non | Non | Oui |
 
-## Conception {style="color: teal;"}
+## Conception
 
 Les diagrammes sont dans `docs/` : cas d'utilisation, classes et modèle relationnel.
