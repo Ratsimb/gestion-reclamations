@@ -1,0 +1,34 @@
+# Serveur Ubuntu : à copier dans /opt/reclamations/compose.yaml.
+# L'image vient de Docker Hub ; les valeurs viennent de .env.production.
+services:
+  app:
+    image: ${DOCKERHUB_USERNAME}/reclamations-app:${IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.production
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:

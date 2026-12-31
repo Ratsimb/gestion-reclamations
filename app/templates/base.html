@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — Gestion des réclamations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('auth.index') }}">Gestion des réclamations</a>
+      {% if current_user.is_authenticated %}
+      <div class="d-flex flex-wrap align-items-center gap-3 text-white">
+        {% if current_user.role == 'administrateur' %}
+        <a class="link-light" href="{{ url_for('admin.dashboard') }}">Tableau de bord</a>
+        {% endif %}
+        <a class="link-light" href="{{ url_for('reclamations.index') }}">Réclamations</a>
+        {% if current_user.role == 'administrateur' %}
+        <a class="link-light" href="{{ url_for('admin.users') }}">Utilisateurs</a>
+        <a class="link-light" href="{{ url_for('admin.categories') }}">Catégories</a>
+        {% endif %}
+        <span>{{ current_user.name }} ({{ ROLES[current_user.role] }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <button class="btn btn-sm btn-outline-light">Déconnexion</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </nav>
+  <main class="container pb-5">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category if category in ['success', 'danger', 'warning'] else 'info' }}" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

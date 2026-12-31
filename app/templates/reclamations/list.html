@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, options with context %}
+{% block title %}Réclamations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">{{ {'utilisateur': 'Mes réclamations', 'agent': 'Réclamations affectées', 'administrateur': 'Toutes les réclamations'}[current_user.role] }}</h1>
+  {% if current_user.role == 'utilisateur' %}
+  <a class="btn btn-primary" href="{{ url_for('reclamations.create') }}">Nouvelle réclamation</a>
+  {% endif %}
+</div>
+
+<form class="row g-2 align-items-end bg-white border rounded p-3 mb-3 mx-0" method="get">
+  <div class="col-md-4"><label class="form-label" for="q">Recherche</label>
+    <input class="form-control" id="q" name="q" value="{{ request.args.get('q', '') }}"></div>
+  <div class="col-md-4"><label class="form-label" for="status">Statut</label>
+    <select class="form-select" id="status" name="status"><option value="">Tous</option>{{ options(STATUSES, request.args.get('status')) }}</select></div>
+  <div class="col-md-4"><label class="form-label" for="category_id">Catégorie</label>
+    <select class="form-select" id="category_id" name="category_id"><option value="">Toutes</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id|string == request.args.get('category_id') }}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-4"><label class="form-label" for="priority">Priorité</label>
+    <select class="form-select" id="priority" name="priority"><option value="">Toutes</option>{{ options(PRIORITIES, request.args.get('priority')) }}</select></div>
+  <div class="col-md-3"><label class="form-label" for="date_from">Créée du</label>
+    <input class="form-control" type="date" id="date_from" name="date_from" value="{{ request.args.get('date_from', '') }}"></div>
+  <div class="col-md-3"><label class="form-label" for="date_to">au</label>
+    <input class="form-control" type="date" id="date_to" name="date_to" value="{{ request.args.get('date_to', '') }}"></div>
+  <div class="col-md-2"><button class="btn btn-secondary w-100">Filtrer</button></div>
+</form>
+
+<div class="table-responsive bg-white border rounded">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>N°</th><th>Titre</th><th>Catégorie</th><th>Priorité</th><th>Statut</th><th>Déposée par</th><th>Agent</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for r in reclamations %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td><a href="{{ url_for('reclamations.detail', reclamation_id=r.id) }}">{{ r.title }}</a></td>
+        <td>{{ r.category.name }}</td>
+        <td>{{ PRIORITIES[r.priority] }}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.user.name }}</td>
+        <td>{{ r.agent.name if r.agent else '—' }}</td>
+        <td>{{ r.created_at.strftime('%d/%m/%Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-secondary py-4">Aucune réclamation trouvée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, options, delete_button with context %}
+{% block title %}Réclamation n° {{ reclamation.id }}{% endblock %}
+{% block content %}
+<section class="bg-white border rounded p-4 mb-3">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <h1 class="h4">N° {{ reclamation.id }} — {{ reclamation.title }}</h1>
+    {% if can_edit %}
+    <div class="text-nowrap">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reclamations.edit', reclamation_id=reclamation.id) }}">Modifier</a>
+      {{ delete_button(url_for('reclamations.delete', reclamation_id=reclamation.id), 'Supprimer cette réclamation ?') }}
+    </div>
+    {% endif %}
+  </div>
+  <p class="texte-libre">{{ reclamation.description }}</p>
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Statut</dt><dd class="col-sm-9">{{ status_badge(reclamation.status) }}</dd>
+    <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9">{{ reclamation.category.name }}</dd>
+    <dt class="col-sm-3">Priorité</dt><dd class="col-sm-9">{{ PRIORITIES[reclamation.priority] }}</dd>
+    <dt class="col-sm-3">Déposée par</dt><dd class="col-sm-9">{{ reclamation.user.name }}</dd>
+    <dt class="col-sm-3">Date de création</dt><dd class="col-sm-9">{{ reclamation.created_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+    <dt class="col-sm-3">Agent responsable</dt><dd class="col-sm-9">{{ reclamation.agent.name if reclamation.agent else 'Non affectée' }}</dd>
+  </dl>
+</section>
+
+{% if current_user.role == 'administrateur' %}
+<form class="bg-white border rounded p-4 mb-3" method="post" action="{{ url_for('reclamations.assign', reclamation_id=reclamation.id) }}">
+  <label class="form-label" for="agent_id">Affecter à un agent</label>
+  <div class="input-group">
+    <select class="form-select" id="agent_id" name="agent_id" required>
+      <option value="">Choisir…</option>
+      {% for a in agents %}<option value="{{ a.id }}" {{ 'selected' if a.id == reclamation.agent_id }}>{{ a.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary">Affecter</button>
+  </div>
+</form>
+{% endif %}
+
+{% if can_process %}
+<form class="bg-white border rounded p-4 mb-3" method="post" action="{{ url_for('reclamations.change_status', reclamation_id=reclamation.id) }}">
+  <label class="form-label" for="status">Modifier le statut</label>
+  <div class="input-group">
+    <select class="form-select" id="status" name="status">{{ options(STATUSES, reclamation.status) }}</select>
+    <button class="btn btn-primary">Mettre à jour</button>
+  </div>
+</form>
+{% endif %}
+
+<section class="bg-white border rounded p-4">
+  <h2 class="h5">Historique des échanges</h2>
+  {% for r in reclamation.responses %}
+  <article class="border-start border-3 ps-3 my-3">
+    <div class="small text-secondary">{{ RESPONSE_TYPES[r.type] }} — {{ r.user.name }}, le {{ r.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+    <div class="texte-libre">{{ r.content }}</div>
+  </article>
+  {% else %}
+  <p class="text-secondary">Aucun échange pour le moment.</p>
+  {% endfor %}
+
+  {% if can_process %}
+  <form method="post" class="border-top pt-3" action="{{ url_for('reclamations.add_response', reclamation_id=reclamation.id) }}">
+    <label class="form-label" for="type">Type de message</label>
+    <select class="form-select mb-2" id="type" name="type">{{ options(RESPONSE_TYPES, 'reponse') }}</select>
+    <label class="form-label" for="content">Message</label>
+    <textarea class="form-control mb-2" id="content" name="content" rows="3" maxlength="5000" required></textarea>
+    <button class="btn btn-primary">Ajouter</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

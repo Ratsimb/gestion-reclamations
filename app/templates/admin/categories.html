@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}Catégories{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Catégories</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.create_category') }}">Nouvelle catégorie</a>
+</div>
+<div class="table-responsive bg-white border rounded">
+  <table class="table mb-0">
+    <thead><tr><th>Nom</th><th>Description</th><th></th></tr></thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <td>{{ c.name }}</td><td>{{ c.description or '—' }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.edit_category', category_id=c.id) }}">Modifier</a>
+          {{ delete_button(url_for('admin.delete_category', category_id=c.id), 'Supprimer cette catégorie ?') }}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-center text-secondary py-4">Aucune catégorie.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

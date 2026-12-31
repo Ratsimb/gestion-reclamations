@@ -1,0 +1,16 @@
+{% macro status_badge(status) %}
+{% set colors = {'en_attente': 'warning', 'en_cours': 'info', 'resolue': 'success', 'rejetee': 'danger'} %}
+<span class="badge text-bg-{{ colors[status] }}">{{ STATUSES[status] }}</span>
+{% endmacro %}
+
+{% macro options(choices, selected) %}
+{% for value, label in choices.items() %}
+<option value="{{ value }}" {{ 'selected' if value == selected }}>{{ label }}</option>
+{% endfor %}
+{% endmacro %}
+
+{% macro delete_button(url, message) %}
+<form class="d-inline" method="post" action="{{ url }}" data-confirm="{{ message }}">
+  <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+</form>
+{% endmacro %}

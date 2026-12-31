@@ -1,0 +1,37 @@
+erDiagram
+  users ||--o{ reclamations : "user_id"
+  users |o--o{ reclamations : "agent_id"
+  categories ||--o{ reclamations : "category_id"
+  reclamations ||--o{ responses : "reclamation_id"
+  users ||--o{ responses : "user_id"
+  users {
+    int id PK
+    varchar name
+    varchar email UK
+    varchar password
+    varchar role
+  }
+  categories {
+    int id PK
+    varchar name UK
+    varchar description
+  }
+  reclamations {
+    int id PK
+    varchar title
+    text description
+    varchar priority
+    varchar status
+    int user_id FK
+    int category_id FK
+    int agent_id FK "nullable"
+    datetime created_at
+  }
+  responses {
+    int id PK
+    varchar type
+    text content
+    int reclamation_id FK
+    int user_id FK
+    datetime created_at
+  }

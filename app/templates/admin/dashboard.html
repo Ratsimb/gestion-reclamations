@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% set colors = {'en_attente': 'warning', 'en_cours': 'info', 'resolue': 'success', 'rejetee': 'danger'} %}
+{% block content %}
+<h1 class="h3 mb-3">Tableau de bord</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md"><div class="bg-white border rounded p-3 h-100">
+    <div class="h2">{{ total }}</div>Total des réclamations</div></div>
+  {% for status, count in counts.items() %}
+  <div class="col-md"><div class="bg-white border rounded p-3 h-100">
+    <div class="h2">{{ count }}</div>{{ STATUSES[status] }}</div></div>
+  {% endfor %}
+</div>
+<section class="bg-white border rounded p-4">
+  <h2 class="h5 mb-3">Répartition par statut</h2>
+  {% for status, count in counts.items() %}
+  {% set percent = (100 * count / total)|round|int if total else 0 %}
+  <div class="mb-3">
+    <div class="d-flex justify-content-between"><span>{{ STATUSES[status] }}</span><span>{{ count }} ({{ percent }} %)</span></div>
+    <div class="progress bar" role="progressbar" aria-label="{{ STATUSES[status] }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar bg-{{ colors[status] }}" style="width: {{ percent }}%"></div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

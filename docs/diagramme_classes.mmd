@@ -1,0 +1,34 @@
+classDiagram
+  class User {
+    +int id
+    +string name
+    +string email
+    +string password
+    +string role
+    +set_password(plain_password)
+    +check_password(plain_password) bool
+  }
+  class Category {
+    +int id
+    +string name
+    +string description
+  }
+  class Reclamation {
+    +int id
+    +string title
+    +text description
+    +string priority
+    +string status
+    +datetime created_at
+  }
+  class Response {
+    +int id
+    +string type
+    +text content
+    +datetime created_at
+  }
+  User "1" --> "0..*" Reclamation : dépose
+  User "0..1" --> "0..*" Reclamation : traite (agent)
+  Category "1" --> "0..*" Reclamation : classe
+  Reclamation "1" *-- "0..*" Response : contient
+  User "1" --> "0..*" Response : rédige

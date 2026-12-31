@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import options with context %}
+{% set title = 'Modifier la réclamation' if reclamation else 'Nouvelle réclamation' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{# Après une erreur, on réaffiche la saisie ; sinon les valeurs enregistrées. #}
+{% set v = request.form if request.method == 'POST' else (reclamation or {}) %}
+<form method="post" class="bg-white border rounded p-4">
+  <h1 class="h4 mb-3">{{ title }}</h1>
+  <label class="form-label" for="title">Titre</label>
+  <input class="form-control mb-3" id="title" name="title" maxlength="150" value="{{ v.title or '' }}" required>
+  <label class="form-label" for="description">Description détaillée</label>
+  <textarea class="form-control mb-3" id="description" name="description" rows="6" maxlength="5000" required>{{ v.description or '' }}</textarea>
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label" for="category_id">Catégorie</label>
+      <select class="form-select" id="category_id" name="category_id" required>
+        <option value="">Choisir…</option>
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id|string == v.category_id|string }}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6 mb-3"><label class="form-label" for="priority">Priorité</label>
+      <select class="form-select" id="priority" name="priority" required>{{ options(PRIORITIES, v.priority or 'normale') }}</select></div>
+  </div>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-link" href="{{ url_for('reclamations.index') }}">Annuler</a>
+</form>
+{% endblock %}
