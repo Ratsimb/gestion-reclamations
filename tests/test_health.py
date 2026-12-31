@@ -3,7 +3,7 @@ from app import create_app
 
 def test_health(app):
     response = app.test_client().get("/health")
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert response.json == {"status": "ok"}
 
 
